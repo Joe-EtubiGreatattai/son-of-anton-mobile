@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 0 0% 100%;
+        --foreground: 240 10% 10%;
+
+        --card: 0 0% 100%;
+        --card-foreground: 240 10% 10%;
+
+        --popover: 0 0% 100%;
+        --popover-foreground: 240 10% 10%;
+
+        --primary: 25 95% 53%;
+        --primary-foreground: 0 0% 100%;
+
+        --secondary: 240 5% 96%;
+        --secondary-foreground: 240 10% 10%;
+
+        --muted: 240 5% 96%;
+        --muted-foreground: 240 4% 46%;
+
+        --accent: 25 95% 53%;
+        --accent-foreground: 0 0% 100%;
+
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 0 0% 100%;
+
+        --border: 240 6% 90%;
+        --input: 240 6% 90%;
+        --ring: 25 95% 53%;
+
+        --chat-bubble-user: 25 95% 53%;
+        --chat-bubble-user-foreground: 0 0% 100%;
+        --chat-bubble-ai: 240 5% 96%;
+        --chat-bubble-ai-foreground: 240 10% 10%;
+
+        --radius: 0.75rem;
+    }
+
+    .dark {
+        --background: 240 10% 10%;
+        --foreground: 0 0% 98%;
+
+        --card: 240 8% 15%;
+        --card-foreground: 0 0% 98%;
+
+        --popover: 240 8% 15%;
+        --popover-foreground: 0 0% 98%;
+
+        --primary: 25 95% 53%;
+        --primary-foreground: 0 0% 100%;
+
+        --secondary: 240 5% 20%;
+        --secondary-foreground: 0 0% 98%;
+
+        --muted: 240 5% 20%;
+        --muted-foreground: 240 5% 64%;
+
+        --accent: 25 95% 53%;
+        --accent-foreground: 0 0% 100%;
+
+        --destructive: 0 62.8% 50%;
+        --destructive-foreground: 0 0% 100%;
+
+        --border: 240 5% 20%;
+        --input: 240 5% 20%;
+        --ring: 25 95% 53%;
+
+        --chat-bubble-user: 25 95% 53%;
+        --chat-bubble-user-foreground: 0 0% 100%;
+        --chat-bubble-ai: 240 5% 20%;
+        --chat-bubble-ai-foreground: 0 0% 98%;
+    }
+}
