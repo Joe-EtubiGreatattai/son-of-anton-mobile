@@ -1,43 +1,60 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
 import { Search, Package, Globe, FileText, Sparkles, Trophy, Send, ShoppingBag, Tag } from "lucide-react-native";
-import Animated, { FadeInDown, FadeIn, ZoomIn } from "react-native-reanimated";
+import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 import { clsx } from 'clsx';
 
 interface SearchProgressLoaderProps {
     className?: string;
+    isSearch?: boolean;
+    status?: string;
+    resultsFound?: number;
 }
 
-const SearchProgressLoader = ({ className }: SearchProgressLoaderProps) => {
+const SearchProgressLoader = ({ className, isSearch = false, status, resultsFound }: SearchProgressLoaderProps) => {
     const [currentStep, setCurrentStep] = useState(0);
 
-    const steps = [
-        { text: "Scanning Amazon for best matches...", icon: Search, color: "#3B82F6" },
-        { text: "Checking Jumia inventory...", icon: Package, color: "#F97316" },
-        { text: "Checking Konga inventory...", icon: ShoppingBag, color: "#EC4899" },
-        { text: "Checking Jiji inventory...", icon: Tag, color: "#16A34A" },
-        { text: "Browsing Google Shopping results...", icon: Globe, color: "#22C55E" },
-        { text: "Compiling all findings...", icon: FileText, color: "#A855F7" },
-        { text: "Cleaning and standardizing data...", icon: Sparkles, color: "#EAB308" },
-        { text: "Sorting by best value...", icon: Trophy, color: "#EF4444" },
-        { text: "Sending curated list to you...", icon: Send, color: "#6366F1" },
+    const allSteps = [
+        { text: "Son of Anton is thinking...", icon: Sparkles, color: "#6366F1", searchOnly: false },
+        { text: "Analyzing your request...", icon: FileText, color: "#3B82F6", searchOnly: false },
+        { text: "Scanning Amazon for best matches...", icon: Search, color: "#3B82F6", searchOnly: true },
+        { text: "Checking Jumia inventory...", icon: Package, color: "#F97316", searchOnly: true },
+        { text: "Checking Konga inventory...", icon: ShoppingBag, color: "#EC4899", searchOnly: true },
+        { text: "Checking Jiji inventory...", icon: Tag, color: "#16A34A", searchOnly: true },
+        { text: "Browsing Google Shopping results...", icon: Globe, color: "#22C55E", searchOnly: true },
+        { text: "Compiling all findings...", icon: FileText, color: "#A855F7", searchOnly: false },
+        { text: "Cleaning and standardizing data...", icon: Sparkles, color: "#EAB308", searchOnly: false },
+        { text: "Sorting results...", icon: Trophy, color: "#EF4444", searchOnly: false },
+        { text: "Preparing response...", icon: Send, color: "#6366F1", searchOnly: false },
     ];
+
+    // Filter steps based on whether it's a search or not
+    const steps = isSearch ? allSteps : allSteps.filter(step => !step.searchOnly);
 
     useEffect(() => {
         if (currentStep < steps.length) {
+            // Faster transitions for general thinking, more deliberate for search
+            const delay = isSearch ?
+                (currentStep < 2 ? 1500 : (currentStep < 7 ? 2500 : 1500)) :
+                1500;
+
             const timer = setTimeout(() => {
-                setCurrentStep((prev) => prev + 1);
-            }, currentStep < 5 ? 4000 : 2000); // 4s for stores (first 5 steps), 2s for others
+                setCurrentStep((prev) => {
+                    if (prev === steps.length - 1) {
+                        return 0; // Loop back to the first step
+                    }
+                    return prev + 1;
+                });
+            }, delay);
             return () => clearTimeout(timer);
         }
-    }, [currentStep, steps.length]);
+    }, [currentStep, steps.length, isSearch]);
 
-    const CurrentIcon = steps[Math.min(currentStep, steps.length - 1)].icon;
-    const isComplete = currentStep >= steps.length;
+    const currentStepData = steps[Math.min(currentStep, steps.length - 1)];
+    if (!currentStepData) return null;
 
-    if (isComplete) {
-        return null;
-    }
+    const CurrentIcon = currentStepData.icon;
+    const visibleText = status || currentStepData.text;
 
     return (
         <Animated.View
@@ -55,15 +72,20 @@ const SearchProgressLoader = ({ className }: SearchProgressLoaderProps) => {
             {/* Steps Text */}
             <View className="flex-col items-center gap-2 max-w-sm h-16">
                 <Animated.View
-                    key={currentStep}
+                    key={`${isSearch}-${currentStep}`}
                     entering={FadeInDown.duration(300)}
                     className="flex-row items-center gap-2"
                 >
-                    <CurrentIcon size={20} color={steps[currentStep].color} />
+                    <CurrentIcon size={20} color={currentStepData.color} />
                     <Text className="text-lg font-medium text-foreground text-center font-fredoka">
-                        {steps[currentStep].text}
+                        {visibleText}
                     </Text>
                 </Animated.View>
+                {typeof resultsFound === 'number' && resultsFound > 0 && (
+                    <Text className="text-sm text-muted-foreground font-fredoka">
+                        {resultsFound} result{resultsFound === 1 ? '' : 's'} found so far
+                    </Text>
+                )}
             </View>
 
             {/* Progress Dots */}
@@ -73,7 +95,7 @@ const SearchProgressLoader = ({ className }: SearchProgressLoaderProps) => {
                         key={index}
                         className={clsx(
                             "h-1.5 rounded-full transition-all duration-300",
-                            index <= currentStep ? "w-4 bg-primary" : "w-1.5 bg-primary/20 bg-gray-300"
+                            index <= currentStep ? "w-4 bg-primary" : "w-1.5 bg-primary/20"
                         )}
                     />
                 ))}

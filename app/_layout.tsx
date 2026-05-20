@@ -12,6 +12,7 @@ import {
 } from '@expo-google-fonts/fredoka';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { AuthProvider } from '@/contexts/AuthContext';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -55,11 +56,16 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="auth/login" options={{ title: 'Login' }} />
+          <Stack.Screen name="auth/register" options={{ title: 'Register' }} />
+          <Stack.Screen name="auth/forgot-password" options={{ title: 'Forgot Password' }} />
+        </Stack>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }

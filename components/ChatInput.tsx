@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, Image, Alert } from 'react-native';
+import { View, TextInput, TouchableOpacity, Image, Alert, Keyboard, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Send, Image as ImageIcon, X } from 'lucide-react-native';
 import { clsx } from 'clsx';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ChatInputProps {
     onSend: (text: string, image?: ImagePicker.ImagePickerAsset) => void;
@@ -10,8 +11,22 @@ interface ChatInputProps {
 }
 
 export const ChatInput = ({ onSend, disabled }: ChatInputProps) => {
+    const insets = useSafeAreaInsets();
+    const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
     const [text, setText] = useState('');
     const [selectedImage, setSelectedImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
+
+    React.useEffect(() => {
+        const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+        const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+        const showSub = Keyboard.addListener(showEvent, () => setIsKeyboardVisible(true));
+        const hideSub = Keyboard.addListener(hideEvent, () => setIsKeyboardVisible(false));
+
+        return () => {
+            showSub.remove();
+            hideSub.remove();
+        };
+    }, []);
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -43,7 +58,10 @@ export const ChatInput = ({ onSend, disabled }: ChatInputProps) => {
     };
 
     return (
-        <View className="flex-col w-full p-2 bg-background border-t border-border">
+        <View
+            className="flex-col w-full p-2 bg-background border-t border-border"
+            style={{ paddingBottom: isKeyboardVisible ? 8 : Math.max(insets.bottom, 8) }}
+        >
             {selectedImage && (
                 <View className="relative mb-2 self-start ml-2">
                     <Image
